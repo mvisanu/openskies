@@ -1,0 +1,122 @@
+/*
+ * OpenSkies design tokens.
+ *
+ * The palette is lifted from the aircraft's own world rather than from a UI kit:
+ * instrument-panel black, the cream of radium-lume dial markings, the three
+ * annunciator colours every certified cockpit uses (green = safe, amber =
+ * caution, red = warning), and — as the accent — the magenta that marks
+ * controlled airspace and VFR waypoints on an FAA sectional chart. Nothing on
+ * screen uses a colour a pilot would not already read as meaning something.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* --- surfaces --- */
+  --os-ink: #080b0e; /* deepest background; never pure black */
+  --os-panel: #121920;
+  --os-panel-raised: #1a232b;
+  --os-bezel: #2b363f;
+  --os-line: #384650;
+  --os-line-soft: #232e37;
+
+  /* --- markings --- */
+  --os-radium: #eae4d3; /* dial lettering cream */
+  --os-radium-dim: #a29d8d;
+  --os-radium-faint: #6b6a61;
+
+  /* --- accent: sectional-chart magenta --- */
+  --os-magenta: #e255a0;
+  --os-magenta-dim: #8e3565;
+  --os-magenta-glow: rgba(226, 85, 160, 0.32);
+
+  /* --- annunciators --- */
+  --os-green: #47d68c;
+  --os-amber: #f0a93b;
+  --os-red: #e64a3b;
+  --os-cyan: #59c6e8;
+
+  /* --- type --- */
+  --os-font-display: 'Barlow Semi Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --os-font-data: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', 'Consolas', monospace;
+
+  --os-text-xs: 10px;
+  --os-text-sm: 12px;
+  --os-text-md: 14px;
+  --os-text-lg: 18px;
+  --os-text-xl: 24px;
+  --os-text-2xl: 34px;
+  --os-text-3xl: 52px;
+
+  /* --- dense spacing scale: this is a cockpit, not a marketing page --- */
+  --os-space-1: 4px;
+  --os-space-2: 8px;
+  --os-space-3: 12px;
+  --os-space-4: 16px;
+  --os-space-5: 24px;
+  --os-space-6: 32px;
+
+  --os-radius-sm: 2px;
+  --os-radius-md: 4px;
+
+  --os-z-hud: 10;
+  --os-z-panel: 20;
+  --os-z-debug: 40;
+  --os-z-menu: 100;
+  --os-z-toast: 200;
+
+  --os-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --os-dur-fast: 120ms;
+  --os-dur: 200ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--os-ink);
+  color: var(--os-radium);
+  font-family: var(--os-font-display);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+body {
+  touch-action: manipulation;
+}
+
+canvas {
+  display: block;
+}
+
+/* Numbers that change every frame must not reflow the layout around them. */
+.os-num {
+  font-family: var(--os-font-data);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Every interactive control keeps a visible keyboard focus ring — a pilot who
+   never touches the mouse still has to be able to reach the menus. */
+:focus-visible {
+  outline: 2px solid var(--os-magenta);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

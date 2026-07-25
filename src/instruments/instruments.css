@@ -1,0 +1,272 @@
+/*
+ * Layout for the instrument panel and the head-up display.
+ *
+ * Everything here is positioning, sizing and the annunciator lamps. The
+ * instrument faces themselves are canvas, drawn from the same tokens, so this
+ * file never needs to know what colour anything is beyond the panel structure.
+ *
+ * Two hard rules the layout has to keep:
+ *   1. the panel never eats more than ~30% of the viewport height;
+ *   2. nothing produces horizontal overflow at any viewport width.
+ */
+
+/* Shared with hud.ts: the HUD reserves this much space when the panel is up.
+   The 60vw term is what guarantees no horizontal overflow: the six-pack is
+   three instruments wide and two tall, so its natural width is ~1.5x the panel
+   height, and capping the height at 60vw keeps that inside the viewport at any
+   aspect ratio. On anything wider than a phone the vh/px terms win instead. */
+:root {
+  --os-panel-h: min(30vh, 300px, 60vw);
+  --os-inst-gap: var(--os-space-1);
+}
+
+/* =========================================================================
+   Panel
+   ========================================================================= */
+
+.os-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--os-z-panel);
+
+  height: var(--os-panel-h);
+  max-height: 30vh;
+
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--os-space-4);
+
+  padding: var(--os-space-2) var(--os-space-3);
+  background: var(--os-panel);
+  border-top: 1px solid var(--os-bezel);
+
+  /* The panel is read, not clicked — the mouse belongs to the aeroplane. */
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.os-panel.is-hidden {
+  display: none;
+}
+
+/* --- the six-pack, in the certified arrangement ------------------------- */
+
+.os-sixpack {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-inst-gap);
+}
+
+/* A flex row inside a definite-height column has a definite height of its own,
+   which is what lets the canvases below resolve `height: 100%` and derive a
+   square width from it. Sizing the other way round (width-driven) cannot work:
+   the panel's budget is vertical. */
+.os-inst-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--os-inst-gap);
+}
+
+.os-inst {
+  display: block;
+  height: 100%;
+  width: auto;
+  /* The canvas draws a circle. If the element were not square the browser would
+     scale the square backing store into an ellipse. */
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+}
+
+/* --- secondary cluster -------------------------------------------------- */
+
+.os-cluster {
+  height: 100%;
+  display: flex;
+  gap: var(--os-space-2);
+  align-items: stretch;
+}
+
+.os-cluster-stack {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-2);
+}
+
+.os-annun {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--os-space-1);
+  min-width: 0;
+}
+
+.os-gear {
+  display: flex;
+  gap: var(--os-space-1);
+}
+
+.os-flaps {
+  display: block;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1 / 2.6;
+  flex: 0 0 auto;
+}
+
+/* --- annunciator lamps --------------------------------------------------
+   Annunciator colour is meaning, never decoration: green = down and locked,
+   amber = in transit, dark = up, red = warning. An unlit lamp still shows its
+   legend, dimly, so the pilot knows what is not lit. */
+
+.os-lamp {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--os-space-1) var(--os-space-2);
+  border: 1px solid var(--os-line-soft);
+  border-radius: var(--os-radius-sm);
+  background: var(--os-ink);
+  color: var(--os-radium-faint);
+  font-family: var(--os-font-display);
+  font-size: var(--os-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.os-lamp-wide {
+  flex: none;
+  font-size: var(--os-text-sm);
+  letter-spacing: 0.14em;
+}
+
+.os-lamp.is-off {
+  color: var(--os-radium-faint);
+  border-color: var(--os-line-soft);
+  background: var(--os-ink);
+}
+
+.os-lamp.is-green {
+  color: var(--os-ink);
+  background: var(--os-green);
+  border-color: var(--os-green);
+}
+
+.os-lamp.is-amber {
+  color: var(--os-ink);
+  background: var(--os-amber);
+  border-color: var(--os-amber);
+}
+
+.os-lamp.is-red {
+  color: var(--os-ink);
+  background: var(--os-red);
+  border-color: var(--os-red);
+  animation: os-lamp-flash 0.4s steps(1, end) infinite;
+}
+
+@keyframes os-lamp-flash {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.45;
+  }
+}
+
+/* The global reduced-motion rule in tokens.css already kills the animation
+   duration; make sure the lamp is left ON rather than mid-blink. */
+@media (prefers-reduced-motion: reduce) {
+  .os-lamp.is-red {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* =========================================================================
+   HUD
+   ========================================================================= */
+
+.os-hud {
+  position: fixed;
+  inset: 0;
+  z-index: var(--os-z-hud);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* The HUD and the panel belong to different camera modes, but if a future mode
+   ever showed both, the HUD gives up the bottom of the frame rather than draw
+   its tapes underneath the instruments. */
+body.os-panel-visible .os-hud {
+  bottom: var(--os-panel-h);
+}
+
+.os-hud.is-hidden {
+  display: none;
+}
+
+.os-hud-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* =========================================================================
+   Responsive
+   ========================================================================= */
+
+/* Tablet and below: the secondary cluster goes, the six-pack keeps the space.
+   A pilot can fly without a tachometer in view; they cannot fly without the
+   attitude indicator. */
+@media (max-width: 900px) {
+  .os-cluster {
+    display: none;
+  }
+
+  :root {
+    --os-panel-h: min(28vh, 240px, 62vw);
+  }
+}
+
+/* Phone-sized: shrink further and tighten the gaps so the six-pack still fits
+   the width without ever producing a horizontal scrollbar. */
+@media (max-width: 560px) {
+  :root {
+    --os-panel-h: min(26vh, 190px, 60vw);
+    --os-inst-gap: 2px;
+  }
+
+  .os-panel {
+    padding: var(--os-space-1);
+    gap: var(--os-space-2);
+  }
+}
+
+/* Short-and-wide (a laptop in a 16:10 window, or a phone on its side): height
+   is the scarce axis, so cap the panel harder and let it lose the cluster. */
+@media (max-height: 520px) {
+  :root {
+    --os-panel-h: min(30vh, 150px, 60vw);
+  }
+
+  .os-cluster {
+    display: none;
+  }
+}

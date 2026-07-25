@@ -1,0 +1,1079 @@
+/*
+ * OpenSkies UI shell.
+ *
+ * Rules of the house:
+ *  - Every colour, size and spacing value comes from tokens.css. No literals.
+ *  - One class per rule. State lives on attributes the markup already sets
+ *    (aria-checked, aria-expanded, hidden) so there is never a .is-active class
+ *    fighting a base rule for the same property.
+ *  - Spacing between siblings is done with `gap`, never with margins, so no two
+ *    rules can ever disagree about the space between two boxes.
+ */
+
+@import url('./tokens.css');
+
+/* Hidden beats every layout rule below it: 0,2,0 specificity, no !important. */
+.os-ui [hidden] {
+  display: none;
+}
+
+.os-ui {
+  position: fixed;
+  inset: 0;
+  z-index: var(--os-z-menu);
+  pointer-events: none;
+  font-family: var(--os-font-display);
+  color: var(--os-radium);
+}
+
+/* ---------------------------------------------------------------------------
+   Sectional-chart backdrop
+   --------------------------------------------------------------------------- */
+
+.os-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--os-ink);
+}
+
+.os-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Texture, not illustration. Each stroke carries its own alpha (0.3–0.9)
+     underneath this, so nothing on the chart lands above ~10% against the ink. */
+  opacity: 0.34;
+}
+
+/* The scrim is heaviest where the title sits directly on the paper. Panels
+   have their own opaque background, so the rest can stay light. */
+.os-backdrop__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 60% 34% at 22% 14%,
+      color-mix(in srgb, var(--os-ink) 92%, transparent) 0%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--os-ink) 58%, transparent) 0%,
+      color-mix(in srgb, var(--os-ink) 42%, transparent) 45%,
+      color-mix(in srgb, var(--os-ink) 74%, transparent) 100%
+    );
+}
+
+/* ---------------------------------------------------------------------------
+   Screens
+   --------------------------------------------------------------------------- */
+
+.os-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  padding: var(--os-space-5) var(--os-space-4);
+}
+
+.os-screen--menu {
+  align-items: flex-start;
+}
+
+.os-screen--sheet {
+  align-items: center;
+  background: var(--os-ink);
+  background: color-mix(in srgb, var(--os-ink) 84%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+   Main menu
+   --------------------------------------------------------------------------- */
+
+.os-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-5);
+  width: min(1040px, 100%);
+  min-width: 0;
+  margin: auto 0;
+}
+
+.os-menu__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-2);
+  padding-bottom: var(--os-space-4);
+  border-bottom: 1px solid var(--os-line);
+}
+
+.os-title {
+  margin: 0;
+  font-family: var(--os-font-display);
+  font-size: clamp(var(--os-text-2xl), 9vw, calc(var(--os-text-3xl) * 1.5));
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--os-radium);
+  /* Stencilled, not glowing: one hard edge below, no bloom. */
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--os-ink) 70%, transparent);
+}
+
+.os-tagline {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--os-text-md);
+  line-height: 1.5;
+  color: var(--os-radium-dim);
+}
+
+.os-menu__cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: var(--os-space-4);
+  min-width: 0;
+}
+
+.os-menu__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-4);
+  padding-top: var(--os-space-4);
+  border-top: 1px solid var(--os-line);
+}
+
+/* ---------------------------------------------------------------------------
+   Panels and eyebrows
+   --------------------------------------------------------------------------- */
+
+.os-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-3);
+  min-width: 0;
+  padding: var(--os-space-4);
+  background: var(--os-panel);
+  border: 1px solid var(--os-line-soft);
+  border-radius: var(--os-radius-sm);
+}
+
+.os-panel__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-1);
+}
+
+.os-panel__title {
+  margin: 0;
+  font-size: var(--os-text-lg);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--os-radium);
+}
+
+.os-panel__title--data {
+  font-family: var(--os-font-data);
+  font-size: var(--os-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--os-radium-dim);
+}
+
+.os-panel__note {
+  margin: 0;
+  font-size: var(--os-text-sm);
+  color: var(--os-radium-dim);
+}
+
+.os-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-3);
+  min-width: 0;
+}
+
+.os-eyebrow {
+  font-family: var(--os-font-data);
+  font-size: var(--os-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--os-radium-dim);
+}
+
+.os-empty {
+  margin: 0;
+  font-size: var(--os-text-sm);
+  line-height: 1.5;
+  color: var(--os-radium-dim);
+}
+
+/* ---------------------------------------------------------------------------
+   Radio rows (mode, quality preset, runway ends)
+   --------------------------------------------------------------------------- */
+
+.os-radiogroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-1);
+}
+
+.os-radiogroup--tight {
+  gap: 0;
+}
+
+.os-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--os-space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--os-space-2) var(--os-space-3);
+  font: inherit;
+  text-align: left;
+  color: var(--os-radium);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--os-radius-sm);
+  cursor: pointer;
+  transition: background-color var(--os-dur-fast) var(--os-ease), border-color var(--os-dur-fast) var(--os-ease);
+}
+
+.os-radio:hover {
+  background: var(--os-panel-raised);
+  border-color: var(--os-line-soft);
+}
+
+.os-radio[aria-checked='true'] {
+  background: color-mix(in srgb, var(--os-magenta) 10%, transparent);
+  border-color: var(--os-magenta-dim);
+  /* Inset rather than a real border so selecting never nudges the text. */
+  box-shadow: inset 2px 0 0 var(--os-magenta);
+}
+
+.os-radio__mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  background: var(--os-ink);
+  border: 1px solid var(--os-line);
+  border-radius: var(--os-radius-sm);
+}
+
+.os-radio[aria-checked='true'] .os-radio__mark {
+  background: var(--os-magenta);
+  border-color: var(--os-magenta);
+  box-shadow: inset 0 0 0 2px var(--os-ink);
+}
+
+.os-radio__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.os-radio__label {
+  font-size: var(--os-text-md);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--os-radium);
+}
+
+.os-radio__meta {
+  font-size: var(--os-text-sm);
+  line-height: 1.45;
+  color: var(--os-radium-dim);
+}
+
+/* ---------------------------------------------------------------------------
+   Spawn list
+   --------------------------------------------------------------------------- */
+
+.os-spawn {
+  gap: var(--os-space-2);
+}
+
+.os-ap {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--os-line-soft);
+}
+
+.os-ap__heading {
+  margin: 0;
+  font-size: var(--os-text-md);
+  font-weight: 400;
+}
+
+.os-ap__head {
+  display: flex;
+  align-items: center;
+  gap: var(--os-space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--os-space-2) var(--os-space-2);
+  font: inherit;
+  text-align: left;
+  color: var(--os-radium);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--os-radius-sm);
+  cursor: pointer;
+  transition: background-color var(--os-dur-fast) var(--os-ease);
+}
+
+.os-ap__head:hover {
+  background: var(--os-panel-raised);
+}
+
+.os-chevron {
+  flex: none;
+  color: var(--os-radium-faint);
+  transition: transform var(--os-dur) var(--os-ease);
+}
+
+.os-ap__head[aria-expanded='true'] .os-chevron {
+  transform: rotate(90deg);
+  color: var(--os-magenta);
+}
+
+.os-ap__id {
+  flex: none;
+  font-size: var(--os-text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--os-radium);
+}
+
+.os-ap__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--os-text-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--os-radium-dim);
+}
+
+.os-ap__meta {
+  flex: none;
+  font-size: var(--os-text-xs);
+  letter-spacing: 0.04em;
+  color: var(--os-radium-dim);
+}
+
+.os-ap__ends {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: var(--os-space-3);
+  padding: var(--os-space-1) 0 var(--os-space-2) var(--os-space-3);
+  border-left: 1px solid var(--os-line-soft);
+}
+
+.os-ap__ends--flat {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+  border-top: 1px solid var(--os-line-soft);
+  padding-top: var(--os-space-2);
+}
+
+/* ---------------------------------------------------------------------------
+   Best score
+   --------------------------------------------------------------------------- */
+
+.os-best {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--os-space-1) var(--os-space-3);
+  min-width: 0;
+}
+
+.os-best__value:empty {
+  display: none;
+}
+
+.os-best__value {
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--os-text-xl);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--os-radium);
+}
+
+.os-best__detail {
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--os-text-sm);
+  line-height: 1.5;
+  color: var(--os-radium-dim);
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons
+   --------------------------------------------------------------------------- */
+
+.os-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--os-space-2);
+}
+
+.os-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--os-space-5);
+  font-family: var(--os-font-display);
+  font-size: var(--os-text-md);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--os-radium);
+  background: var(--os-panel-raised);
+  border: 1px solid var(--os-line);
+  border-radius: var(--os-radius-sm);
+  cursor: pointer;
+  transition: background-color var(--os-dur-fast) var(--os-ease), border-color var(--os-dur-fast) var(--os-ease),
+    color var(--os-dur-fast) var(--os-ease);
+}
+
+.os-btn:hover {
+  background: var(--os-bezel);
+  border-color: var(--os-radium-faint);
+}
+
+.os-btn:active {
+  transform: translateY(1px);
+}
+
+.os-btn--primary {
+  color: var(--os-ink);
+  background: var(--os-magenta);
+  border-color: var(--os-magenta);
+}
+
+.os-btn--primary:hover {
+  color: var(--os-ink);
+  background: color-mix(in srgb, var(--os-magenta) 88%, var(--os-radium));
+  border-color: var(--os-radium);
+}
+
+.os-btn--quiet {
+  padding: 0 var(--os-space-3);
+  font-size: var(--os-text-sm);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--os-radium-dim);
+  background: transparent;
+  border-color: transparent;
+}
+
+.os-btn--quiet:hover {
+  color: var(--os-radium);
+  background: var(--os-panel-raised);
+  border-color: var(--os-line-soft);
+}
+
+.os-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--os-radium-dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--os-radius-sm);
+  cursor: pointer;
+  transition: color var(--os-dur-fast) var(--os-ease), border-color var(--os-dur-fast) var(--os-ease);
+}
+
+.os-iconbtn:hover {
+  color: var(--os-radium);
+  border-color: var(--os-line);
+}
+
+/* ---------------------------------------------------------------------------
+   Sheets (settings, pause, controls)
+   --------------------------------------------------------------------------- */
+
+/* Width travels on a custom property so the wide and narrow variants never end
+   up in an order-dependent fight with a breakpoint rule. */
+.os-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(var(--os-sheet-w, 720px), 100%);
+  max-height: calc(100vh - var(--os-space-6));
+  max-height: calc(100dvh - var(--os-space-6));
+  min-width: 0;
+  margin: auto 0;
+  background: var(--os-panel);
+  border: 1px solid var(--os-line);
+  border-radius: var(--os-radius-sm);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--os-ink) 70%, transparent);
+}
+
+.os-sheet--narrow {
+  --os-sheet-w: 380px;
+}
+
+/* The dialog takes focus on open so its title is announced first. It is not a
+   control, so it does not wear a focus ring — the controls inside do. */
+.os-sheet:focus-visible {
+  outline: none;
+}
+
+.os-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--os-space-3);
+  flex: none;
+  padding: var(--os-space-4);
+  border-bottom: 1px solid var(--os-line-soft);
+}
+
+.os-sheet__title {
+  margin: 0;
+  font-size: var(--os-text-xl);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--os-radium);
+}
+
+.os-sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-4);
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--os-space-4);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.os-sheet__body--stack {
+  gap: var(--os-space-2);
+}
+
+.os-sheet__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--os-space-3);
+  flex: none;
+  padding: var(--os-space-3) var(--os-space-4);
+  border-top: 1px solid var(--os-line-soft);
+}
+
+.os-sheet__foot-minor {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.os-sheet__foot-main {
+  display: flex;
+  align-items: center;
+  gap: var(--os-space-2);
+  margin-left: auto;
+}
+
+.os-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--os-space-1);
+  margin: 0;
+  font-size: var(--os-text-sm);
+  color: var(--os-radium-dim);
+}
+
+/* ---------------------------------------------------------------------------
+   Fields
+   --------------------------------------------------------------------------- */
+
+.os-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-1);
+  min-width: 0;
+}
+
+.os-field__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--os-space-3);
+  min-height: 24px;
+}
+
+.os-field__label {
+  font-size: var(--os-text-md);
+  font-weight: 500;
+  color: var(--os-radium);
+  cursor: pointer;
+}
+
+/* Readouts are dial lettering, not accent: magenta is reserved for the primary
+   action and the current selection, and a panel full of magenta numbers would
+   spend that meaning on nothing. */
+.os-field__value {
+  font-size: var(--os-text-md);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--os-radium);
+}
+
+.os-field__body {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.os-field__help {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--os-text-sm);
+  line-height: 1.45;
+  color: var(--os-radium-dim);
+}
+
+/* Range: styled per engine — Chrome and Firefox drop a whole rule if one
+   selector in the list is unknown, so these never share a selector list. */
+.os-range {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.os-range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--os-bezel);
+  border-radius: var(--os-radius-sm);
+}
+
+.os-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 22px;
+  margin-top: -9px;
+  background: var(--os-radium);
+  border: 1px solid var(--os-ink);
+  border-radius: var(--os-radius-sm);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.os-range:hover::-webkit-slider-thumb {
+  background: var(--os-magenta);
+}
+
+.os-range::-moz-range-track {
+  height: 4px;
+  background: var(--os-bezel);
+  border-radius: var(--os-radius-sm);
+}
+
+.os-range::-moz-range-thumb {
+  width: 14px;
+  height: 22px;
+  background: var(--os-radium);
+  border: 1px solid var(--os-ink);
+  border-radius: var(--os-radius-sm);
+}
+
+.os-range:hover::-moz-range-thumb {
+  background: var(--os-magenta);
+}
+
+/* Switch */
+.os-field--switch {
+  gap: var(--os-space-1);
+}
+
+.os-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--os-space-2);
+  min-height: 44px;
+  padding: 0 var(--os-space-1);
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.os-switch__track {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 20px;
+  background: var(--os-ink);
+  border: 1px solid var(--os-line);
+  border-radius: var(--os-radius-sm);
+  transition: background-color var(--os-dur-fast) var(--os-ease), border-color var(--os-dur-fast) var(--os-ease);
+}
+
+.os-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: var(--os-radium-faint);
+  border-radius: var(--os-radius-sm);
+  transition: transform var(--os-dur-fast) var(--os-ease), background-color var(--os-dur-fast) var(--os-ease);
+}
+
+.os-switch[aria-checked='true'] .os-switch__track {
+  border-color: var(--os-magenta-dim);
+}
+
+.os-switch[aria-checked='true'] .os-switch__knob {
+  background: var(--os-magenta);
+  transform: translateX(20px);
+}
+
+.os-switch:hover .os-switch__track {
+  border-color: var(--os-radium-faint);
+}
+
+.os-switch__state {
+  min-width: 3ch;
+  font-size: var(--os-text-xs);
+  letter-spacing: 0.12em;
+  color: var(--os-radium-dim);
+}
+
+/* Wind row: sliders beside the compass rose */
+.os-windrow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--os-space-4);
+  min-width: 0;
+}
+
+.os-windrow__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-3);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.os-compass {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  margin-top: var(--os-space-3);
+  background: var(--os-ink);
+  border: 1px solid var(--os-line-soft);
+  border-radius: var(--os-radius-sm);
+}
+
+/* ---------------------------------------------------------------------------
+   Controls card
+   --------------------------------------------------------------------------- */
+
+.os-dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.os-dl__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--os-space-2) var(--os-space-4);
+  padding: var(--os-space-2) 0;
+  border-bottom: 1px solid var(--os-line-soft);
+}
+
+.os-dl__row:last-child {
+  border-bottom: 0;
+}
+
+.os-dl__term {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.os-dl__action {
+  font-size: var(--os-text-md);
+  color: var(--os-radium);
+}
+
+.os-dl__note {
+  font-size: var(--os-text-sm);
+  line-height: 1.4;
+  color: var(--os-radium-dim);
+}
+
+.os-dl__def {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--os-space-1);
+  margin: 0;
+  text-align: right;
+}
+
+.os-dl__join {
+  font-size: var(--os-text-xs);
+  color: var(--os-radium-faint);
+}
+
+.os-dl__device {
+  font-family: var(--os-font-data);
+  font-size: var(--os-text-sm);
+  color: var(--os-radium-dim);
+}
+
+.os-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 2px var(--os-space-2);
+  font-family: var(--os-font-data);
+  font-size: var(--os-text-sm);
+  color: var(--os-radium);
+  background: var(--os-panel-raised);
+  border: 1px solid var(--os-line);
+  border-bottom-width: 2px;
+  border-radius: var(--os-radius-sm);
+}
+
+/* ---------------------------------------------------------------------------
+   Debug overlay
+   --------------------------------------------------------------------------- */
+
+.os-debug {
+  position: absolute;
+  top: var(--os-space-3);
+  left: var(--os-space-3);
+  z-index: var(--os-z-debug);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 216px;
+  padding: var(--os-space-2) var(--os-space-3);
+  font-family: var(--os-font-data);
+  font-size: var(--os-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--os-radium);
+  background: color-mix(in srgb, var(--os-ink) 82%, transparent);
+  border: 1px solid var(--os-line-soft);
+  border-radius: var(--os-radius-sm);
+  pointer-events: none;
+  user-select: none;
+}
+
+.os-debug__section {
+  margin-top: var(--os-space-2);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--os-radium-dim);
+}
+
+.os-debug__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--os-space-4);
+}
+
+.os-debug__k {
+  color: var(--os-radium-dim);
+}
+
+.os-debug__v {
+  color: var(--os-radium);
+}
+
+.is-green {
+  color: var(--os-green);
+}
+
+.is-amber {
+  color: var(--os-amber);
+}
+
+.is-red {
+  color: var(--os-red);
+}
+
+/* ---------------------------------------------------------------------------
+   Toasts
+   --------------------------------------------------------------------------- */
+
+.os-toasts {
+  position: absolute;
+  bottom: var(--os-space-6);
+  left: 50%;
+  z-index: var(--os-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--os-space-2);
+  width: max-content;
+  max-width: min(420px, calc(100vw - var(--os-space-6)));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.os-toast {
+  padding: var(--os-space-2) var(--os-space-4);
+  font-family: var(--os-font-display);
+  font-size: var(--os-text-md);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--os-radium);
+  background: color-mix(in srgb, var(--os-panel) 92%, transparent);
+  border: 1px solid var(--os-line);
+  border-left: 2px solid var(--os-radium-faint);
+  border-radius: var(--os-radius-sm);
+  animation: os-toast-in var(--os-dur) var(--os-ease) both;
+}
+
+.os-toast--good {
+  border-left-color: var(--os-green);
+}
+
+.os-toast--caution {
+  border-left-color: var(--os-amber);
+}
+
+.os-toast.is-leaving {
+  animation: os-toast-out var(--os-dur) var(--os-ease) both;
+}
+
+@keyframes os-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes os-toast-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Breakpoints: 375 is the base above, then 768 / 1024 / 1440
+   --------------------------------------------------------------------------- */
+
+@media (min-width: 768px) {
+  .os-screen {
+    padding: var(--os-space-6) var(--os-space-5);
+  }
+
+  .os-menu__cols {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+
+  .os-menu__foot {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .os-actions {
+    flex-wrap: nowrap;
+  }
+
+  .os-panel {
+    padding: var(--os-space-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .os-menu {
+    gap: var(--os-space-6);
+  }
+
+  .os-sheet--wide {
+    --os-sheet-w: 820px;
+  }
+
+  .os-title {
+    letter-spacing: 0.2em;
+  }
+}
+
+@media (min-width: 1440px) {
+  .os-menu {
+    width: min(1180px, 100%);
+  }
+
+  .os-menu__cols {
+    gap: var(--os-space-5);
+  }
+}
+
+/* Below the smallest supported width the wind rose is the first thing to go —
+   the numbers say everything it says. */
+@media (max-width: 420px) {
+  .os-compass {
+    display: none;
+  }
+
+  .os-dl__row {
+    grid-template-columns: 1fr;
+  }
+
+  .os-dl__def {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .os-chevron,
+  .os-switch__knob {
+    transition: none;
+  }
+}
